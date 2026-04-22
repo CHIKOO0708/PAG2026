@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spacy Fruit - Tienda de Frutas Frescas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to bottom, #87ceeb, white);
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- LLUVIA DE FRUTAS --- */
+        .falling-fruit {
+            position: fixed;
+            top: -50px;
+            z-index: -1;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        header {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #0066cc; display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; width: auto; object-fit: contain; }
+        nav ul { list-style: none; display: flex; margin: 0; padding: 0; }
+        nav li { margin-left: 30px; }
+        nav a { text-decoration: none; color: #333; font-weight: 500; }
+
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 120px 20px 60px;
+            text-align: center;
+            position: relative;
+        }
+        .hero h1 {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #0066cc;
+            font-family: 'Dancing Script', cursive;
+        }
+        .hero-content { max-width: 800px; z-index: 2; background: rgba(255,255,255,0.2); padding: 20px; border-radius: 20px; backdrop-filter: blur(5px); }
+
+        .hero-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 30px;
+        }
+        .hero-gallery img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* --- PRODUCTOS --- */
+        .bestsellers { padding: 60px 20px; max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
+        .products { display: flex; justify-content: center; flex-wrap: wrap; gap: 25px; }
+        
+        .product-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 25px 20px;
+            width: 260px; 
+            height: 420px; 
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .card-header h3 { margin: 0; color: #0066cc; font-size: 22px; }
+        .price { font-size: 20px; font-weight: bold; color: #ff6600; margin: 5px 0; }
+
+        /* Contenedor corregido */
+        .card-body {
+            display: flex;
+            flex-direction: row; 
+            align-items: center;
+            width: 100%; /* Inicia al 100% de la tarjeta cerrada */
+            height: 100%;
+            transition: all 0.5s ease;
+        }
+        
+        .image-container {
+            width: 100%; /* Centrada por defecto */
+            height: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            transition: width 0.5s ease;
+        }
+        .product-card img { 
+            max-width: 100%; 
+            max-height: 100%; 
+            object-fit: contain; 
+        }
+
+        .description-container { 
+            width: 0; /* Oculta por defecto */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, width 0.5s ease;
+            overflow: hidden;
+        }
+        .description { 
+            font-size: 15px; 
+            color: #444; 
+            line-height: 1.5; 
+            text-align: left;
+            min-width: 260px; /* Ancho que tendrá al abrirse */
+            padding-left: 20px;
+        }
+
+        /* --- ESTADO EXPANDIDO (CLIC) --- */
+        .product-card.expanded {
+            width: 560px; 
+        }
+        
+        .product-card.expanded .image-container {
+            width: 220px; /* Se reduce para dar espacio */
+        }
+
+        .product-card.expanded .description-container {
+            width: 280px;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        footer { background-color: #0066cc; color: white; text-align: center; padding: 20px; margin-top: 50px; position: relative; z-index: 10; }
+
+        @media (max-width: 768px) {
+            .product-card.expanded { width: 90vw; height: auto; }
+            .card-body { flex-direction: column; width: 100%; }
+            .description-container { padding: 20px 0; width: 100%; text-align: center; }
+            .image-container { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <img src="NBN.png" alt="Logo NBN">
+                <span>Spacy Fruit</span>
+            </div>
+            <ul>
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#frutas">Frutas</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <h1>Spacy Fruit Zone</h1>
+            <p>"Somos un emprendimiento que redefine la frescura. Nuestra especialidad es transformar la fruta en una experiencia exótica y revolucionaria, fusionando lo mejor de la fruta con la intensidad de los sabores mexicanos: Tajín, chamoy, bazukazo y gomitas."</p>
+            
+            <div class="hero-gallery">
+                <img src="brazzino.jpeg" alt="1">
+                <img src="676767.jpeg" alt="2">
+                <img src="6767.jpeg" alt="3">
+                <img src="67.jpeg" alt="4">
+            </div>
+        </div>
+    </section>
+
+    <section id="frutas" class="bestsellers">
+        <h2 style="text-align: center; color: #0066cc; font-size: 36px; margin-bottom: 40px;">Nuestros Productos</h2>
+        
+        <div class="products">
+            <div class="product-card">
+                <div class="card-header">
+                    <h3>Vaso Clásico</h3>
+                    <div class="price">$1.00 USD</div>
+                </div>
+                <div class="card-body">
+                    <div class="image-container">
+                        <img src="XXS.png" alt="Vaso Clásico">
+                    </div>
+                    <div class="description-container">
+                        <p class="description">Fruta fresca con una armonía de chamoy, limón, chile Tajín y Chamoy seleccionados. El equilibrio perfecto entre lo dulce y lo picante.</p>
+                    </div>
+                </div>
+            </div> 
+
+            <div class="product-card">
+                <div class="card-header">
+                    <h3>Pepino Preparado</h3>
+                    <div class="price">$1.50 USD</div>
+                </div>
+                <div class="card-body">
+                    <div class="image-container">
+                        <img src="ADADA.png" alt="Pepino Preparado">
+                    </div>
+                    <div class="description-container">
+                        <p class="description">¡Explosión de sabor! Tu fruta favorita acompañada de Tajín, limón, chamoy y el toque crujiente de Takis picositos.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="card-header">
+                    <h3>Vaso Mixto Space</h3>
+                    <div class="price">$2.00 USD</div>
+                </div>
+                <div class="card-body">
+                    <div class="image-container">
+                        <img src="HAHAHA.png" alt="Vaso Mixto">
+                    </div>
+                    <div class="description-container">
+                        <p class="description">Frutas tropicales bañadas en chamoy, limón, chile, Tajín, bazukazo y gomitas. Una experiencia que te llevará a otra galaxia.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Spacy Fruit. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // Lógica de expansión al hacer clic
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', () => {
+                // Cierra las otras si hay alguna abierta
+                document.querySelectorAll('.product-card').forEach(c => {
+                    if(c !== card) c.classList.remove('expanded');
+                });
+                // Abre o cierra la actual
+                card.classList.toggle('expanded');
+            });
+        });
+
+        // Lluvia de frutas de fondo
+        const fruits = ['🍓', '🍎', '🍉', '🍍', '🥭', '🍋'];
+        function createFruit() {
+            const fruit = document.createElement('div');
+            fruit.classList.add('falling-fruit');
+            fruit.innerText = fruits[Math.floor(Math.random() * fruits.length)];
+            fruit.style.left = Math.random() * 100 + "vw";
+            fruit.style.fontSize = Math.random() * 20 + 20 + "px";
+            const duration = Math.random() * 5 + 5;
+            fruit.style.animationDuration = duration + "s";
+            document.body.appendChild(fruit);
+            setTimeout(() => { fruit.remove(); }, duration * 1000);
+        }
+        setInterval(createFruit, 400);
+    </script>
+</body>
+</html>
